@@ -69,6 +69,20 @@ const URGENCY_COLORS = { high: "#e0806a", medium: "#d4a86a", low: "#7fb59f" };
 
 const findLang = (code) => LANGUAGES.find((l) => l.code === code);
 
+// Every date is written by the app, in one style per language (e.g. "15 March 2027"),
+// never in whatever style the AI picked. Languages the browser can't name months in
+// get 15.03.2027, the German official style. Always the Western calendar and digits,
+// so the date matches the letter (Persian would otherwise switch calendars).
+const formatDate = (iso, tag) => {
+  const m = typeof iso === "string" && iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return iso || null;
+  const date = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  if (Intl.DateTimeFormat.supportedLocalesOf([tag]).length) {
+    return date.toLocaleDateString(tag, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC", calendar: "gregory", numberingSystem: "latn" });
+  }
+  return m[3] + "." + m[2] + "." + m[1];
+};
+
 function savedLanguage() {
   try {
     const saved = localStorage.getItem("amt-lang");
@@ -1100,7 +1114,7 @@ export default function AmtEasy() {
                 <h3 className="amt-section-title">{labels.deadlines}</h3>
                 {result.deadlines.map((d, i) => (
                   <div key={i} className="amt-deadline-item">
-                    <span className="amt-deadline-date">{d.date || labels.no_date}</span>
+                    <span className="amt-deadline-date">{formatDate(d.date, resultLang.tag) || labels.no_date}</span>
                     <span className="amt-deadline-desc">{d.description}</span>
                   </div>
                 ))}
@@ -1125,7 +1139,7 @@ export default function AmtEasy() {
                   {result.office_info.name && <div className="amt-office-item"><p className="amt-office-label">{labels.office}</p><p className="amt-office-value">{result.office_info.name}</p></div>}
                   {result.office_info.address && <div className="amt-office-item"><p className="amt-office-label">{labels.address}</p><p className="amt-office-value">{result.office_info.address}</p></div>}
                   {result.office_info.room && <div className="amt-office-item"><p className="amt-office-label">{labels.room}</p><p className="amt-office-value">{result.office_info.room}</p></div>}
-                  {result.office_info.time && <div className="amt-office-item"><p className="amt-office-label">{labels.time}</p><p className="amt-office-value">{result.office_info.time}</p></div>}
+                  {(result.office_info.date || result.office_info.time) && <div className="amt-office-item"><p className="amt-office-label">{labels.time}</p><p className="amt-office-value">{[formatDate(result.office_info.date, resultLang.tag), result.office_info.time].filter(Boolean).join(", ")}</p></div>}
                 </div>
               </div>
             )}
