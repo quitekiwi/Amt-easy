@@ -86,11 +86,11 @@ function buildPrompt(text, languageCode, photoCount) {
     "- document_type: a short name for the kind of letter.",
     "- deadlines: one entry for every date on or by which the reader must do something, including appointments, in date order. \"date\" is the exact date written as YYYY-MM-DD (for example 2027-03-15), or null if the document gives no exact date. \"within_days\" is the number of days when the document gives a period instead (for example \"innerhalb von 14 Tagen\" = 14, \"innerhalb von 2 Wochen\" = 14, \"innerhalb eines Monats\" = 30), otherwise null. \"description\" says what must be done, without repeating the date.",
     "- action_items: one item for each separate step the reader must take, in the order they happen. Going to an appointment together with the documents to bring for it is ONE step (the documents are listed separately, do not list them here). No general advice, no repeats of the summary.",
-    "- documents_to_bring: each document or item the reader must bring or send, one per entry, as listed in the document.",
+    "- documents_to_bring: each document or item the reader must bring or send, one per entry, in the order the document lists them, translated into " + language + ".",
     "- important_numbers: ALL reference numbers, file numbers, case numbers, tax IDs, IBANs and phone numbers in the document; label says what the number is. Do not skip any. Use [] if there are none.",
     "- office_info: name = the office; address = street address only if the document writes one, otherwise null; room = room number only (for example \"204\"); date = appointment date as YYYY-MM-DD; time = appointment time as 24-hour HH:MM (for example 10:30). Use null for anything not in the document.",
     "",
-    "Write all text values in " + language + ". Dates and times always use the formats above, never words. Use [] or null when a section has nothing.",
+    "Write ALL text values in " + language + ", including every list item (only names of offices may stay in German). Dates and times always use the formats above, never words. Use [] or null when a section has nothing.",
     "",
     source,
   ].join("\n");
